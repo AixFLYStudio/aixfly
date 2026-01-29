@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aixfly.com - আপনার উপার্জনের নতুন দিগন্ত</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Adjust scroll padding for sticky header to prevent content from being hidden */
+        html { scroll-padding-top: 100px; }
+        /* Set default font to Hind Siliguri for all text */
+        body { font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; }
+
+        /* Custom color definitions based on Bangladesh flag colors (adjusted for a modern feel) */
+        .bg-aixfly-green { background-color: #10B981; } /* Tailwind green-500 */
+        .text-aixfly-green { color: #10B981; }
+        .border-aixfly-green { border-color: #10B981; }
+        .hover\:bg-aixfly-green-dark:hover { background-color: #059669; } /* Tailwind green-600 */
+        .focus\:ring-aixfly-green:focus { --tw-ring-color: #10B981; }
+
+        .bg-aixfly-red { background-color: #EF4444; } /* Tailwind red-500 */
+        .text-aixfly-red { color: #EF4444; }
+        .hover\:bg-aixfly-red-dark:hover { background-color: #DC2626; } /* Tailwind red-600 */
+        .focus\:ring-aixfly-red:focus { --tw-ring-color: #EF4444; }
+
+        /* Custom CSS for the falling leaf background effect */
+        .leaf-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Allow clicks to pass through elements behind it */
+            overflow: hidden; /* Hide leaves that fall outside the container */
+            z-index: 0; /* Position behind other content */
+        }
+
+        .leaf {
+            position: absolute;
+            background-color: #34D399; /* Lighter green for leaves */
+            border-radius: 50%; /* Make leaves circular */
+            opacity: 0; /* Start hidden, fade in during animation */
+            animation: fall linear infinite; /* Apply the falling animation */
+        }
+
+        /* Keyframes for the falling leaves animation */
+        @keyframes fall {
+            0% {
+                transform: translateY(-10%) rotate(0deg); /* Start slightly above the viewport */
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8; /* Fade in */
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg); /* Fall to the bottom of the viewport */
+                opacity: 0; /* Fade out */
+            }
+        }
+
+        /* Air effect - subtle gradient animation */
+        .air-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Subtle green-tinted gradient */
+            background: linear-gradient(45deg, rgba(16, 185, 129, 0.08), rgba(5, 150, 105, 0.08), rgba(16, 185, 129, 0.08));
+            background-size: 400% 400%; /* Larger background for smoother animation */
+            animation: gradientShift 15s ease infinite; /* Apply the gradient shift animation */
+            pointer-events: none; /* Allow clicks to pass through */
+            z-index: 0; /* Position behind content */
+            opacity: 0.3; /* Subtle transparency */
+        }
+
+        /* Keyframes for the gradient shift animation */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Video background styling to cover the entire screen */
+        .video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -2; /* Position behind all content and effects */
+        }
+
+        .video-background video {
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* Center the video */
+            object-fit: cover; /* Ensure video covers the entire container */
+            filter: brightness(0.4) grayscale(0.2); /* Darken and slightly desaturate for better text readability */
+        }
+
+        /* Ensure main content is above the video and effects */
+        .content-wrapper {
+            position: relative;
+            z-index: 1; /* Ensure content is on top */
+        }
+
+        /* Keyframes for fade-in up animation (for hero text/buttons) */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Apply fade-in up animation to hero elements */
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        /* Sticky header effect */
+        .sticky-header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95); /* Slightly darker, more opaque when sticky */
+            backdrop-filter: blur(8px); /* Frosted glass effect */
+            -webkit-backdrop-filter: blur(8px); /* Safari support */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 1000; /* Ensure it stays on top */
+            transition: background-color 0.3s ease, backdrop-filter 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* Scroll to top button styling */
+        #scrollToTopBtn {
+            display: none; /* Hidden by default */
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 999;
+            background-color: rgba(16, 185, 129, 0.8); /* Aixfly green with transparency */
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #scrollToTopBtn:hover {
+            background-color: rgba(5, 150, 105, 0.9); /* Darker green on hover */
+            transform: translateY(-3px);
+        }
+
+        /* Announcement Scroller */
+        .announcement-scroller {
+            display: flex;
+            position: absolute;
+            white-space: nowrap;
+            will-change: transform;
+            animation: marquee-rtl 40s linear infinite;
+        }
+        @keyframes marquee-rtl {
+            from { transform: translateX(0%); }
+            to { transform: translateX(-50%); }
+        }
+        .announcement-container:hover .announcement-scroller,
+        .announcement-container:focus-within .announcement-scroller {
+            animation-play-state: paused;
+        }
+        /* News Scrollers */
+        .news-scroller-wrapper {
+            overflow: hidden;
+            padding: 0.5rem 0;
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            /* Mask to fade out content at edges */
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+        .news-scroller {
+            display: flex;
+            white-space: nowrap;
+            will-change: transform;
+        }
+        .news-scroller:hover { animation-play-state: paused; }
+        .news-scroller.rtl { animation: marquee-rtl 60s linear infinite; }
+        .news-scroller.ltr { animation: marquee-rtl 80s linear infinite reverse; } /* Slower and reversed for left-to-right */
+
+        /* Scroll reveal animation for sections */
+        .reveal-on-scroll { opacity: 0; transform: translateY(40px); transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), transform 1s cubic-bezier(0.4, 0, 0.2, 1); }
+        .is-visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="video-background">
+        <video autoplay loop muted playsinline>
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-green-grass-and-trees-in-a-field-4809-large.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <div class="air-effect"></div>
+
+    <div class="leaf-container"></div>
+
+    <div class="content-wrapper flex flex-col flex-grow">
+        <header x-data="{ mobileMenuOpen: false }" @keydown.escape.window="mobileMenuOpen = false" id="main-header" class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-gray-200/80 transition-all duration-300 ease-in-out">
+            <nav class="container mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <a href="index.php" class="flex items-center space-x-2">
+                            <span class="text-aixfly-green font-bold text-2xl md:text-3xl">aixfly.com</span>
+                        </a>
+                    </div>
+                    <div class="hidden lg:flex items-center space-x-6">
+                        <a href="#home" class="text-gray-700 hover:text-aixfly-red font-medium transition duration-300">হোম</a>
+                        <a href="#opportunities" class="text-gray-700 hover:text-aixfly-red font-medium transition duration-300">উপার্জনের সুযোগ</a>
+                        <a href="#about" class="text-gray-700 hover:text-aixfly-red font-medium transition duration-300">আমাদের সম্পর্কে</a>
+                        <a href="#contact" class="text-gray-700 hover:text-aixfly-red font-medium transition duration-300">যোগাযোগ</a>
+                        <a href="login.php" class="bg-aixfly-green text-white px-5 py-2 rounded-full font-semibold hover:bg-aixfly-green-dark transition duration-300 shadow-md">লগইন / রেজিস্টার</a>
+                    </div>
+                    <div class="lg:hidden">
+                        <button @click="mobileMenuOpen = !mobileMenuOpen" class="text-aixfly-green focus:outline-none" :aria-expanded="mobileMenuOpen" aria-controls="mobile-menu">
+                            <span class="sr-only">Open main menu</span>
+                            <svg x-show="!mobileMenuOpen" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" /></svg>
+                            <svg x-show="mobileMenuOpen" style="display: none;" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                    </div>
+                </div>
+                <div x-show="mobileMenuOpen" @click.away="mobileMenuOpen = false" id="mobile-menu" class="lg:hidden mt-4 space-y-2" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2" style="display: none;">
+                    <a href="#home" class="block text-gray-700 py-2 hover:text-aixfly-red font-medium">হোম</a>
+                    <a href="#opportunities" class="block text-gray-700 py-2 hover:text-aixfly-red font-medium">উপার্জনের সুযোগ</a>
+                    <a href="#about" class="block text-gray-700 py-2 hover:text-aixfly-red font-medium">আমাদের সম্পর্কে</a>
+                    <a href="#contact" class="block text-gray-700 py-2 hover:text-aixfly-red font-medium">যোগাযোগ</a>
+                    <a href="login.php" class="block bg-aixfly-green text-white text-center mt-2 px-4 py-2 rounded-full font-semibold hover:bg-aixfly-green-dark transition duration-300">লগইন / রেজিস্টার</a>
+                </div>
+            </nav>
+        </header>
+
+        <div class="bg-gray-800 text-white shadow-md overflow-hidden relative z-40">
+            <div class="container mx-auto px-4 py-2 flex items-center announcement-container">
+                <span class="font-bold bg-aixfly-red px-3 py-1 rounded-md text-sm flex-shrink-0">জরুরী ঘোষণা</span>
+                <div class="ml-4 flex-grow relative overflow-hidden h-6">
+                    <div class="announcement-scroller">
+                        <span class="mx-6">নতুন মাইক্রো জব পোস্ট করা হয়েছে! এখনই আবেদন করুন।</span>
+                        <span class="text-aixfly-red mx-2">&bull;</span>
+                        <span class="mx-6">আপনার প্রোফাইল আপডেট করে উপার্জনের সুযোগ বাড়ান।</span>
+                        <span class="text-aixfly-red mx-2">&bull;</span>
+                        <span class="mx-6">এয়ারড্রপ ক্যাম্পেইন: নতুন টোকেন জেতার সুযোগ।</span>
+                        <span class="text-aixfly-red mx-2">&bull;</span>
+                        <span class="mx-6" aria-hidden="true">নতুন মাইক্রো জব পোস্ট করা হয়েছে! এখনই আবেদন করুন।</span>
+                        <span class="text-aixfly-red mx-2" aria-hidden="true">&bull;</span>
+                        <span class="mx-6" aria-hidden="true">আপনার প্রোফাইল আপডেট করে উপার্জনের সুযোগ বাড়ান।</span>
+                        <span class="text-aixfly-red mx-2" aria-hidden="true">&bull;</span>
+                        <span class="mx-6" aria-hidden="true">এয়ারড্রপ ক্যাম্পেইন: নতুন টোকেন জেতার সুযোগ।</span>
+                        <span class="text-aixfly-red mx-2" aria-hidden="true">&bull;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main class="flex-grow">
+            <section id="home" class="bg-aixfly-green text-white relative overflow-hidden">
+                <div class="container mx-auto px-6 py-20 md:py-24 flex flex-col lg:flex-row items-center justify-between gap-12 relative z-10">
+                    <div class="text-center lg:text-left lg:w-3/5"
+                         x-data='{
+                             words: ["স্বাধীনতা", "আয়", "সুযোগ"], // Freedom, Income, Opportunity
+                             currentIndex: 0,
+                             init() {
+                                 setInterval(() => {
+                                     this.currentIndex = (this.currentIndex + 1) % this.words.length;
+                                 }, 2500); // Change word every 2.5 seconds
+                             }
+                         }' x-init="init()">
+                        
+                        <div class="relative mb-4 h-20">
+                            <template x-for="(word, index) in words" :key="index">
+                                <h1 x-show="currentIndex === index"
+                                    x-transition:enter="transition ease-out duration-500"
+                                    x-transition:enter-start="opacity-0 -translate-y-4"
+                                    x-transition:enter-end="opacity-100 translate-y-0"
+                                    x-transition:leave="transition ease-in duration-500"
+                                    x-transition:leave-start="opacity-100 translate-y-0"
+                                    x-transition:leave-end="opacity-0 translate-y-4"
+                                    class="absolute inset-0 w-full text-4xl md:text-6xl font-bold"
+                                    x-text="word">
+                                </h1>
+                            </template>
+                        </div>
+                        
+                        <h2 class="text-3xl md:text-4xl font-semibold mb-4 animate-fade-in-up" style="animation-delay: 0.4s;">
+                            আপনার উপার্জনের নতুন দিগন্ত Aixfly.com-এ
+                        </h2>
+                        <p class="text-lg md:text-xl max-w-3xl mx-auto lg:mx-0 mb-8 opacity-90 animate-fade-in-up" style="animation-delay: 0.6s;">
+                            শিক্ষা থেকে এয়ারড্রপ, মাইক্রো জব থেকে ফুল-টাইম কাজ, সামাজিক কাজ – Aixfly.com-এ আপনার জন্য আছে সব ধরনের উপার্জনের সুযোগ।
+                        </p>
+                        <a href="#opportunities" class="bg-aixfly-red text-white font-bold py-3 px-8 rounded-full text-lg hover:bg-aixfly-red-dark transition duration-300 transform hover:scale-105 shadow-lg animate-fade-in-up" style="animation-delay: 0.8s;">
+                            উপার্জন শুরু করুন
+                        </a>
+                    </div>
+                    
+                    <div class="lg:w-2/5 w-full max-w-sm reveal-on-scroll" 
+                         x-data="{
+                             totalJobs: 0, activeUsers: 0, earningsPaid: 0,
+                             targetJobs: 5000, // Static placeholder
+                             targetUsers: 15000, // Static placeholder
+                             targetEarnings: 1000000, // Static placeholder (e.g., BDT)
+                             startCounter() {
+                                 const animate = (target, prop, duration = 2000) => {
+                                     let start = 0;
+                                     const step = (timestamp) => {
+                                         if (!start) start = timestamp;
+                                         const progress = Math.min((timestamp - start) / duration, 1);
+                                         this[prop] = Math.floor(progress * target);
+                                         if (progress < 1) window.requestAnimationFrame(step);
+                                     };
+                                     window.requestAnimationFrame(step);
+                                 }
+                                 setTimeout(() => {
+                                     animate(this.targetJobs, 'totalJobs');
+                                     animate(this.targetUsers, 'activeUsers');
+                                     animate(this.targetEarnings, 'earningsPaid');
+                                 }, 300);
+                             }
+                         }" x-init="startCounter()">
+                        <div class="bg-white/10 backdrop-blur-sm p-6 rounded-lg shadow-lg border border-white/20">
+                            <h3 class="text-2xl font-bold text-center mb-4 border-b border-white/30 pb-3">এক নজরে Aixfly</h3>
+                            <div class="space-y-4 text-lg">
+                                <div class="flex justify-between items-center"><span class="font-semibold">মোট কাজ:</span><span class="font-bold text-2xl" x-text="totalJobs.toLocaleString('bn-BD') + '+'"></span></div>
+                                <div class="flex justify-between items-center"><span class="font-semibold">সক্রিয় ব্যবহারকারী:</span><span class="font-bold text-2xl" x-text="activeUsers.toLocaleString('bn-BD') + '+'"></span></div>
+                                <div class="flex justify-between items-center"><span class="font-semibold">মোট পরিশোধিত:</span><span class="font-bold text-2xl" x-text="'৳' + earningsPaid.toLocaleString('bn-BD') + '+'"></span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="announcements" class="py-20 bg-white">
+                <div x-data='{
+                            openModal: false,
+                            openAnnouncementId: null,
+                            searchQuery: "",
+                            allAnnouncements: [
+                                { id: 1, title: "নতুন এয়ারড্রপ ক্যাম্পেইন শুরু হয়েছে!", details: "আমাদের প্ল্যাটফর্মে একটি নতুন এয়ারড্রপ ক্যাম্পেইন শুরু হয়েছে। অংশগ্রহণের জন্য আপনার ওয়ালেট কানেক্ট করুন এবং টাস্কগুলো সম্পন্ন করুন।", category: "এয়ারড্রপ" },
+                                { id: 2, title: "মাইক্রো জবের জন্য নতুন গাইডলাইন", details: "মাইক্রো জব সম্পন্ন করার জন্য বিস্তারিত নতুন গাইডলাইন প্রকাশ করা হয়েছে। এটি আপনার কাজকে আরও সহজ করবে।", category: "মাইক্রো জব" },
+                                { id: 3, title: "পার্ট-টাইম কাজের সুযোগ: ডেটা এন্ট্রি", details: "আমরা ডেটা এন্ট্রির জন্য কিছু পার্ট-টাইম কর্মী খুঁজছি। বিস্তারিত জানতে প্রোফাইল ভিজিট করুন।", category: "পার্ট-টাইম" },
+                                { id: 4, title: "সোশ্যাল মিডিয়া টাস্ক: নতুন প্রজেক্ট", details: "সোশ্যাল মিডিয়া ইনফ্লুয়েন্সারদের জন্য নতুন একটি প্রজেক্ট চালু হয়েছে। এখনই আবেদন করুন।", category: "সোশ্যাল টাস্ক" },
+                                { id: 5, title: "শিক্ষামূলক কন্টেন্ট তৈরি: সুযোগ", details: "আপনি যদি শিক্ষামূলক কন্টেন্ট তৈরিতে আগ্রহী হন, তবে আমাদের এডুকেশন সেকশনে আপনার জন্য কাজ আছে।", category: "শিক্ষা" },
+                                { id: 6, title: "ফুল-টাইম ডেভেলপার নিয়োগ", details: "আমাদের টিমে একজন ফুল-টাইম ওয়েব ডেভেলপার প্রয়োজন। আগ্রহী প্রার্থীরা সিভি জমা দিন।", category: "ফুল-টাইম" }
+                            ],
+                            toggleAnnouncement(announcementId) {
+                                if (this.openAnnouncementId === announcementId) {
+                                    this.openAnnouncementId = null; // Close if already open
+                                } else {
+                                    this.openAnnouncementId = announcementId; // Open the clicked one
+                                }
+                            },
+                            get filteredAnnouncements() {
+                                if (!this.allAnnouncements) return [];
+                                let announcements = this.allAnnouncements;
+
+                                // Filter by search query (title or category)
+                                if (this.searchQuery.trim() !== "") {
+                                    const lowerCaseQuery = this.searchQuery.toLowerCase();
+                                    announcements = announcements.filter(announcement => 
+                                        announcement.title.toLowerCase().includes(lowerCaseQuery) ||
+                                        announcement.category.toLowerCase().includes(lowerCaseQuery)
+                                    );
+                                }
+                                return announcements;
+                            }
+                        }'>
+                    <div class="container mx-auto px-6 reveal-on-scroll">
+                        <h2 class="text-3xl md:text-4xl font-bold text-center mb-4 text-aixfly-green">সর্বশেষ ঘোষণা ও সুযোগ</h2>
+                        <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">আমাদের প্ল্যাটফর্মে নতুন উপার্জনের সুযোগ এবং গুরুত্বপূর্ণ ঘোষণাসমূহ।</p>
+                        <div class="max-w-4xl mx-auto space-y-4">
+                            <template x-for="announcement in allAnnouncements.slice(0, 4)" :key="announcement.id">
+                                <div class="bg-white rounded-lg shadow-sm transition-all duration-300 border border-gray-200/80 overflow-hidden" :class="{ 'shadow-lg border-aixfly-green/50': openAnnouncementId === announcement.id }">
+                                    <button @click="toggleAnnouncement(announcement.id)" class="w-full text-left p-5 focus:outline-none group" :aria-expanded="openAnnouncementId === announcement.id" :aria-controls="'announcement-content-' + announcement.id">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <p class="font-bold text-gray-800 group-hover:text-aixfly-green transition-colors" x-text="announcement.title"></p>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <span class="text-xs font-semibold uppercase px-3 py-1 bg-gray-100 text-gray-600 rounded-full mr-4" x-text="announcement.category"></span>
+                                                <svg class="w-5 h-5 text-gray-500 transform transition-transform duration-300" :class="{ 'rotate-180': openAnnouncementId === announcement.id }" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                                            </div>
+                                        </div>
+                                    </button>
+                                    <div :id="'announcement-content-' + announcement.id" x-show="openAnnouncementId === announcement.id" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2 max-h-0" x-transition:enter-end="opacity-100 translate-y-0 max-h-screen" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 max-h-screen" x-transition:leave-end="opacity-0 -translate-y-2 max-h-0" class="px-5 pb-5 text-gray-600 border-t border-gray-200">
+                                        <p class="pt-4" x-text="announcement.details"></p>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="text-center mt-12">
+                            <button @click="openModal = true" class="bg-aixfly-green text-white font-bold py-3 px-8 rounded-full text-lg hover:bg-aixfly-green-dark transition shadow-md">সকল ঘোষণা দেখুন</button>
+                        </div>
+                    </div>
+
+                    <div x-show="openModal" 
+                         x-transition:enter="ease-out duration-300"
+                         x-transition:enter-start="opacity-0"
+                         x-transition:enter-end="opacity-100"
+                         x-transition:leave="ease-in duration-200"
+                         x-transition:leave-start="opacity-100"
+                         x-transition:leave-end="opacity-0"
+                         class="fixed inset-0 z-[99] flex items-start justify-center bg-black bg-opacity-60 p-4 pt-20"
+                         @keydown.escape.window="openModal = false"
+                         style="display: none;">
+
+                        <div @click.outside="openModal = false" class="bg-gray-50 rounded-lg shadow-xl w-full max-w-4xl max-h-[85vh] flex flex-col">
+                            <div class="flex-shrink-0 flex justify-between items-center p-5 border-b bg-white rounded-t-lg">
+                                <h3 class="text-2xl font-bold text-aixfly-green">সকল ঘোষণা</h3>
+                                <button @click="openModal = false" class="text-gray-400 hover:text-red-500 transition-colors">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                </button>
+                            </div>
+
+                            <div class="flex-shrink-0 p-4 border-b flex flex-col md:flex-row gap-4 items-center bg-white">
+                                <input type="text" x-model.debounce.300ms="searchQuery" placeholder="শিরোনাম বা ক্যাটাগরি দিয়ে খুঁজুন..." class="w-full md:flex-grow px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-aixfly-green">
+                                <button @click="searchQuery = ''" class="text-sm text-gray-600 hover:text-aixfly-red" x-show="searchQuery">ফিল্টার মুছুন</button>
+                            </div>
+
+                            <div class="p-6 overflow-y-auto">
+                                <div class="space-y-4">
+                                    <template x-if="filteredAnnouncements.length === 0">
+                                        <p class="text-center text-gray-500 py-10">আপনার অনুসন্ধানের সাথে মেলে এমন কোনো ঘোষণা পাওয়া হয়নি।</p>
+                                    </template>
+                                    <template x-for="announcement in filteredAnnouncements" :key="announcement.id">
+                                        <div class="bg-white rounded-lg shadow-sm transition-all duration-300 border border-gray-200/80 overflow-hidden" :class="{ 'shadow-lg border-aixfly-green/50': openAnnouncementId === announcement.id }">
+                                            <button @click="toggleAnnouncement(announcement.id)" class="w-full text-left p-5 focus:outline-none group" :aria-expanded="openAnnouncementId === announcement.id" :aria-controls="'modal-announcement-content-' + announcement.id">
+                                                <div class="flex justify-between items-start">
+                                                    <div>
+                                                        <p class="font-bold text-gray-800 group-hover:text-aixfly-green transition-colors" x-text="announcement.title"></p>
+                                                    </div>
+                                                    <div class="flex items-center">
+                                                        <span class="text-xs font-semibold uppercase px-3 py-1 bg-gray-100 text-gray-600 rounded-full mr-4" x-text="announcement.category"></span>
+                                                        <svg class="w-5 h-5 text-gray-500 transform transition-transform duration-300" :class="{ 'rotate-180': openAnnouncementId === announcement.id }" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                                                    </div>
+                                                </div>
+                                            </button>
+                                            <div :id="'modal-announcement-content-' + announcement.id" x-show="openAnnouncementId === announcement.id" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2 max-h-0" x-transition:enter-end="opacity-100 translate-y-0 max-h-screen" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 max-h-screen" x-transition:leave-end="opacity-0 -translate-y-2 max-h-0" class="px-5 pb-5 text-gray-600 border-t border-gray-200">
+                                                <p class="pt-4" x-text="announcement.details"></p>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="opportunities" class="py-20 bg-gray-50">
+                <div class="container mx-auto px-6 text-center reveal-on-scroll">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4 text-aixfly-green">Aixfly-এ উপার্জনের বিভিন্ন সুযোগ</h2>
+                    <p class="text-gray-600 mb-16 max-w-3xl mx-auto">আমাদের প্ল্যাটফর্মে আপনি বিভিন্ন ধরনের কাজ করে অর্থ উপার্জন করতে পারবেন।</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div class="text-center p-6 bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 group border border-gray-200/80">
+                            <div class="bg-aixfly-green/10 text-aixfly-green rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-5 transform group-hover:scale-110 transition-transform duration-300">
+                                🎓
+                            </div>
+                            <h3 class="text-lg font-semibold mb-2 text-gray-800">শিক্ষা ও দক্ষতা</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">অনলাইন কোর্স, টিউটোরিং এবং দক্ষতা-ভিত্তিক কাজের মাধ্যমে অর্থ উপার্জন করুন।</p>
+                        </div>
+                        <div class="text-center p-6 bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 group border border-gray-200/80">
+                            <div class="bg-aixfly-green/10 text-aixfly-green rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-5 transform group-hover:scale-110 transition-transform duration-300">
+                                💸
+                            </div>
+                            <h3 class="text-lg font-semibold mb-2 text-gray-800">এয়ারড্রপ ও বাউন্টি</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">ক্রিপ্টোকারেন্সি এয়ারড্রপ এবং বাউন্টি ক্যাম্পেইনে অংশ নিয়ে ডিজিটাল সম্পদ অর্জন করুন।</p>
+                        </div>
+                        <div class="text-center p-6 bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 group border border-gray-200/80">
+                            <div class="bg-aixfly-green/10 text-aixfly-green rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-5 transform group-hover:scale-110 transition-transform duration-300">
+                                ⚡
+                            </div>
+                            <h3 class="text-lg font-semibold mb-2 text-gray-800">মাইক্রো জব</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">ডেটা এন্ট্রি, সার্ভে, কন্টেন্ট মডারেশন-এর মতো ছোট ছোট কাজ করে দ্রুত উপার্জন করুন।</p>
+                        </div>
+                        <div class="text-center p-6 bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 group border border-gray-200/80">
+                            <div class="bg-aixfly-green/10 text-aixfly-green rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-5 transform group-hover:scale-110 transition-transform duration-300">
+                                💼
+                            </div>
+                            <h3 class="text-lg font-semibold mb-2 text-gray-800">ফুল-টাইম ও পার্ট-টাইম</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">বিভিন্ন শিল্পে স্থিতিশীল ফুল-টাইম এবং পার্ট-টাইম কাজের সুযোগ খুঁজুন।</p>
+                        </div>
+                        <div class="text-center p-6 bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 group border border-gray-200/80">
+                            <div class="bg-aixfly-green/10 text-aixfly-green rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-5 transform group-hover:scale-110 transition-transform duration-300">
+                                📱
+                            </div>
+                            <h3 class="text-lg font-semibold mb-2 text-gray-800">সোশ্যাল মিডিয়া টাস্ক</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">সোশ্যাল মিডিয়া ক্যাম্পেইনে অংশ নিন, কন্টেন্ট প্রচার করুন এবং অর্থ উপার্জন করুন।</p>
+                        </div>
+                        <div class="text-center p-6 bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 group border border-gray-200/80">
+                            <div class="bg-aixfly-green/10 text-aixfly-green rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-5 transform group-hover:scale-110 transition-transform duration-300">
+                                ➕
+                            </div>
+                            <h3 class="text-lg font-semibold mb-2 text-gray-800">এবং আরও অনেক কিছু!</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">Aixfly প্রতিনিয়ত নতুন এবং উদ্ভাবনী উপার্জনের সুযোগ নিয়ে আসছে।</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="join" class="py-20 bg-aixfly-green text-white">
+                <div class="container mx-auto px-6 text-center reveal-on-scroll">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">আজই Aixfly-এ যোগ দিন!</h2>
+                    <p class="mb-8 max-w-2xl mx-auto">আপনার দক্ষতা কাজে লাগান এবং আপনার পছন্দসই উপার্জনের সুযোগ খুঁজে নিন।</p>
+                    <div class="flex flex-col sm:flex-row justify-center gap-4">
+                        <a href="register.php" class="bg-aixfly-red text-white font-bold py-3.5 px-9 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                            একজন ফ্রিল্যান্সার হিসেবে যোগ দিন
+                        </a>
+                        <a href="post_job.php" class="bg-transparent border-2 border-white hover:border-aixfly-red text-white hover:text-aixfly-red font-bold py-3.5 px-9 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                            একটি কাজ পোস্ট করুন
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="news" class="py-20 bg-gray-50">
+                <div class="container mx-auto px-6 reveal-on-scroll">
+                    <h2 class="text-3xl md:text-4xl font-bold text-center mb-4 text-aixfly-green">সাম্প্রতিক খবর ও ব্লগ</h2>
+                    <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">ফ্রিল্যান্সিং জগতের সর্বশেষ খবর, টিপস এবং Aixfly-এর ব্লগ পোস্ট।</p>
+
+                    <div class="mb-10">
+                        <div class="flex items-center mb-4">
+                            <span class="bg-aixfly-red text-white text-xs font-bold mr-3 px-2.5 py-1.5 rounded-full">নতুন</span>
+                            <h3 class="text-xl font-semibold text-gray-700">সর্বশেষ আপডেট</h3>
+                        </div>
+                        <div class="news-scroller-wrapper">
+                            <div class="news-scroller rtl">
+                                <a href="blog_article.php?id=1" class="text-gray-800 hover:text-aixfly-green transition-colors duration-300 mx-8 py-2 font-medium">২০২৫ সালের ফ্রিল্যান্সিং ট্রেন্ড: কী শিখবেন?</a>
+                                <span class="text-gray-300 mx-2 flex items-center">&bull;</span>
+                                <a href="blog_article.php?id=2" class="text-gray-800 hover:text-aixfly-green transition-colors duration-300 mx-8 py-2 font-medium">মাইক্রো জব থেকে কীভাবে বেশি আয় করবেন?</a>
+                                <span class="text-gray-300 mx-2 flex items-center">&bull;</span>
+                                <a href="blog_article.php?id=3" class="text-gray-800 hover:text-aixfly-green transition-colors duration-300 mx-8 py-2 font-medium">এয়ারড্রপ স্ক্যাম থেকে বাঁচার উপায়।</a>
+                                <span class="text-gray-300 mx-2 flex items-center">&bull;</span>
+                                <a href="blog_article.php?id=1" aria-hidden="true" class="text-gray-800 hover:text-aixfly-green transition-colors duration-300 mx-8 py-2 font-medium">২০২৫ সালের ফ্রিল্যান্সিং ট্রেন্ড: কী শিখবেন?</a>
+                                <span class="text-gray-300 mx-2 flex items-center" aria-hidden="true">&bull;</span>
+                                <a href="blog_article.php?id=2" aria-hidden="true" class="text-gray-800 hover:text-aixfly-green transition-colors duration-300 mx-8 py-2 font-medium">মাইক্রো জব থেকে কীভাবে বেশি আয় করবেন?</a>
+                                <span class="text-gray-300 mx-2 flex items-center" aria-hidden="true">&bull;</span>
+                                <a href="blog_article.php?id=3" aria-hidden="true" class="text-gray-800 hover:text-aixfly-green transition-colors duration-300 mx-8 py-2 font-medium">এয়ারড্রপ স্ক্যাম থেকে বাঁচার উপায়।</a>
+                                <span class="text-gray-300 mx-2 flex items-center" aria-hidden="true">&bull;</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10">
+                        <div class="flex items-center mb-4">
+                            <span class="bg-aixfly-green text-white text-xs font-bold mr-3 px-2.5 py-1.5 rounded-full">পুরানো</span>
+                            <h3 class="text-xl font-semibold text-gray-700">আর্কাইভ</h3>
+                        </div>
+                        <div class="news-scroller-wrapper">
+                            <div class="news-scroller ltr">
+                                <a href="blog_article.php?id=4" class="text-gray-800 hover:text-aixfly-green transition-colors duration-300 mx-8 py-2 font-medium">ফ্রিল্যান্সিংয়ে সফল হওয়ার ৫টি টিপস।</a>
+                                <span class="text-gray-300 mx-2 flex items-center">&bull;</span>
+                                <a href="blog_article.php?id=5" class="text-gray-800 hover:text-aixfly-green transition-colors duration-300 mx-8 py-2 font-medium">বাংলাদেশের ফ্রিল্যান্সিং মার্কেটপ্লেসের ভবিষ্যৎ।</a>
+                                <span class="text-gray-300 mx-2 flex items-center">&bull;</span>
+                                <a href="blog_article.php?id=6" class="text-gray-800 hover:text-aixfly-green transition-colors duration-300 mx-8 py-2 font-medium">কীভাবে আপনার প্রথম ক্লায়েন্ট পাবেন?</a>
+                                <span class="text-gray-300 mx-2 flex items-center">&bull;</span>
+                                <a href="blog_article.php?id=4" aria-hidden="true" class="text-gray-800 hover:text-aixfly-green transition-colors duration-300 mx-8 py-2 font-medium">ফ্রিল্যান্সিংয়ে সফল হওয়ার ৫টি টিপস।</a>
+                                <span class="text-gray-300 mx-2 flex items-center" aria-hidden="true">&bull;</span>
+                                <a href="blog_article.php?id=5" aria-hidden="true" class="text-gray-800 hover:text-aixfly-green transition-colors duration-300 mx-8 py-2 font-medium">বাংলাদেশের ফ্রিল্যান্সিং মার্কেটপ্লেসের ভবিষ্যৎ।</a>
+                                <span class="text-gray-300 mx-2 flex items-center" aria-hidden="true">&bull;</span>
+                                <a href="blog_article.php?id=6" aria-hidden="true" class="text-gray-800 hover:text-aixfly-green transition-colors duration-300 mx-8 py-2 font-medium">কীভাবে আপনার প্রথম ক্লায়েন্ট পাবেন?</a>
+                                <span class="text-gray-300 mx-2 flex items-center" aria-hidden="true">&bull;</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-12">
+                        <a href="all_news.php" class="bg-aixfly-green text-white font-bold py-3 px-8 rounded-full text-lg hover:bg-aixfly-green-dark transition shadow-md">সকল খবর ও ব্লগ দেখুন</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="contact" class="py-20 bg-white">
+                <div class="container mx-auto px-6 reveal-on-scroll">
+                    <div class="max-w-3xl mx-auto text-center">
+                        <h2 class="text-3xl md:text-4xl font-bold mb-4 text-aixfly-green">আমাদের সাথে যোগাযোগ করুন</h2>
+                        <p class="text-gray-600 mb-8">যেকোনো প্রশ্ন বা পরামর্শের জন্য নিচের ফর্মটি পূরণ করুন।</p>
+                    </div>
+                    <form action="#" method="POST" class="max-w-3xl mx-auto bg-white p-8 rounded-lg shadow-md border border-gray-200/80">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label for="name" class="block text-gray-700 font-semibold mb-2">আপনার নাম</label>
+                                <input type="text" id="name" name="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-aixfly-green" required>
+                            </div>
+                            <div>
+                                <label for="email" class="block text-gray-700 font-semibold mb-2">আপনার ইমেইল</label>
+                                <input type="email" id="email" name="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-aixfly-green" required>
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <label for="message" class="block text-gray-700 font-semibold mb-2">আপনার বার্তা</label>
+                            <textarea id="message" name="message" rows="5" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-aixfly-green" required></textarea>
+                        </div>
+                        <div class="text-center">
+                            <button type="submit" class="bg-aixfly-red text-white font-bold py-3 px-10 rounded-full text-lg hover:bg-aixfly-red-dark transition duration-300 transform hover:scale-105 shadow-lg">বার্তা পাঠান</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <footer class="bg-gray-800 text-white">
+            <div class="container mx-auto px-6 py-12">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+                    <div class="lg:col-span-2">
+                        <h3 class="font-bold text-2xl mb-2 text-aixfly-green">Aixfly.com</h3>
+                        <p class="text-gray-400 max-w-sm">আপনার দক্ষতা কাজে লাগান এবং উপার্জনের নতুন সুযোগ খুঁজে নিন।</p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-lg mb-4">গুরুত্বপূর্ণ লিংক</h4>
+                        <ul class="space-y-2 text-gray-300">
+                            <li><a href="#about" class="hover:text-aixfly-red transition-colors">আমাদের সম্পর্কে</a></li>
+                            <li><a href="#opportunities" class="hover:text-aixfly-red transition-colors">উপার্জনের সুযোগ</a></li>
+                            <li><a href="#" class="hover:text-aixfly-red transition-colors">গোপনীয়তা নীতি</a></li>
+                            <li><a href="#" class="hover:text-aixfly-red transition-colors">শর্তাবলী</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-lg mb-4">সামাজিক মাধ্যম</h4>
+                        <div class="flex space-x-4 text-gray-300">
+                            <a href="#" class="hover:text-aixfly-red transition-colors" aria-label="Facebook"><svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v2.385z"/></svg></a>
+                            <a href="#" class="hover:text-aixfly-red transition-colors" aria-label="YouTube"><svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg></a>
+                            </div>
+                    </div>
+                </div>
+                <div class="border-t border-gray-700 mt-10 pt-6 text-center text-gray-400 text-sm">
+                    <p>&copy; <?php echo date("Y"); ?> Aixfly.com. সর্বস্বত্ব সংরক্ষিত।</p>
+                    <p class="mt-2"><a href="login.php" class="hover:text-white">লগইন</a></p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <button id="scrollToTopBtn" title="Go to top">⬆️</button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // JavaScript for mobile navigation toggle
+            const navToggle = document.getElementById('nav-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (navToggle && mobileMenu) {
+                navToggle.onclick = function () {
+                    mobileMenu.classList.toggle('hidden');
+                };
+            }
+
+            // JavaScript for smooth scrolling on navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                    // Hide mobile menu after clicking a link
+                    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+
+            // JavaScript for falling leaves effect
+            const leafContainer = document.querySelector('.leaf-container');
+            const numberOfLeaves = 50; // Adjust as needed for density
+
+            function createLeaf() {
+                const leaf = document.createElement('div');
+                leaf.classList.add('leaf');
+                leaf.style.width = `${Math.random() * 15 + 10}px`; // Random size between 10px and 25px
+                leaf.style.height = leaf.style.width; // Make it circular
+                leaf.style.left = `${Math.random() * 100}vw`; // Random horizontal position
+                leaf.style.animationDuration = `${Math.random() * 10 + 5}s`; // Random fall duration
+                leaf.style.animationDelay = `${Math.random() * -10}s`; // Start at random points
+                leafContainer.appendChild(leaf);
+
+                // Remove leaf after it falls to prevent too many elements
+                leaf.addEventListener('animationend', () => {
+                    leaf.remove();
+                    // Recreate a new leaf to maintain continuous effect
+                    createLeaf();
+                });
+            }
+
+            // Create initial leaves when the window loads
+            // This is already inside DOMContentLoaded, so it's fine.
+            for (let i = 0; i < numberOfLeaves; i++) {
+                createLeaf();
+            }
+
+            // Optional: Dynamically adjust video playback rate for a subtle effect
+            const video = document.querySelector('.video-background video');
+            if (video) {
+                video.playbackRate = 0.8; // Slightly slow down the video for a calmer vibe
+            }
+
+            // Sticky Header and Scroll to Top Button Logic
+            const header = document.getElementById('main-header');
+            const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+            const heroSection = document.getElementById('home'); // Get the hero section to determine scroll point
+
+            window.onscroll = function() {
+                // Make header sticky after scrolling past the hero section
+                if (header && heroSection) { // Check if elements exist
+                    if (window.pageYOffset > heroSection.offsetHeight - 50) { // Adjust -50 for earlier stickiness
+                        header.classList.add('sticky-header');
+                    } else {
+                        header.classList.remove('sticky-header');
+                    }
+                }
+
+                // Show/hide scroll to top button
+                if (scrollToTopBtn) { // Check if element exists
+                    if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                        scrollToTopBtn.style.display = "flex"; // Use flex to center content
+                    } else {
+                        scrollToTopBtn.style.display = "none";
+                    }
+                }
+            };
+
+            // Scroll to top functionality
+            if (scrollToTopBtn) { // Check if element exists
+                scrollToTopBtn.addEventListener('click', function() {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                });
+            }
+
+            // Scroll reveal animation for sections
+            const scrollElements = document.querySelectorAll(".reveal-on-scroll");
+            const elementInView = (el) => {
+                const elementTop = el.getBoundingClientRect().top;
+                return elementTop <= (window.innerHeight || document.documentElement.clientHeight) - 100;
+            };
+
+            const handleScrollAnimation = () => {
+                scrollElements.forEach((el) => { 
+                    if (elementInView(el)) {
+                        el.classList.add("is-visible");
+                    }
+                });
+            };
+
+            window.addEventListener("scroll", handleScrollAnimation);
+            handleScrollAnimation(); // Run on load to check initial visibility
+        });
+    </script>
+</body>
+</html>
